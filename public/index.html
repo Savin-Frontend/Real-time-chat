@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Атмосферный Чат</title>
+
+  <!-- Bootstrap 4 for responsive layout and components -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.2.1/css/bootstrap.min.css" />
+
+  <!-- Font Awesome for icons -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <!-- Google Font: Montserrat (light and semi-bold weights) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* === Global Styles === */
+    * { box-sizing: border-box; }
+    form input, form textarea { margin-bottom: 15px; }
+
+    /* Background with fullscreen gif and dark overlay */
+    body {
+      margin:0;
+      padding:0;
+      font-family:'Montserrat',sans-serif;
+      background:url('giffon.gif') no-repeat center center fixed;
+      background-size:cover;
+      color:#fff;
+      min-height:100vh;
+      overflow:hidden;
+      position:relative;
+    }
+    body::before {
+      content:"";
+      position:fixed;
+      top:0;left:0;right:0;bottom:0;
+      background:rgba(10,10,20,0.45);
+      z-index:0;
+      pointer-events:none;
+    }
+
+    /* === Top Navigation Bar === */
+    .topbar {
+      position:relative;
+      z-index:10;
+      background:rgba(255,255,255,0.10);
+      backdrop-filter:blur(10px);
+      color:white;
+      width:103%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 30px;
+      margin-left:-3%;
+    }
+    .topbar-center {
+      flex:1;
+      display:flex;
+      justify-content:center;
+      position:relative;
+    }
+
+    /* Search box in topbar */
+    .search-box input {
+      background:rgba(255,255,255,0.15);
+      color:#fff;
+      padding:6px 14px;
+      border:none;
+      border-radius:20px;
+      width:480px;
+      font-weight:500;
+      transition:background 0.3s;
+      color: #fff
+    }
+    .search-box input::placeholder { color:#ddd }
+
+    /* === Profile Section in topbar === */
+    .profile {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+      user-select:none;
+      position:relative
+    }
+    .profile .avatar {
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:600;
+      color:#fff
+    }
+    .profile .name {
+      font-weight:600;
+      font-size:0.95rem;
+      color:#fff;
+      opacity:0.95
+    }
+
+    /* Dropdown profile menu */
+    .profile-menu {
+      position:absolute;
+      right:18px;
+      top:56px;
+      background:rgba(0,0,0,0.6);
+      border-radius:8px;
+      padding:12px;
+      display:none;
+      color:#fff;
+      z-index:50;
+      min-width:220px;
+      backdrop-filter:blur(6px);
+    }
+    .profile-menu.show { display:block; }
+    .profile-menu label { font-size:0.85rem; color:#ddd }
+    .profile-menu input { width:100%; margin-bottom:8px }
+
+    /* === Layout Content === */
+    .content {
+      position:relative;
+      z-index:10;
+      display:flex;
+      min-height:calc(100vh - 56px);
+      margin-top:0;
+    }
+
+    /* Left Sidebar (Channels) */
+    .sidebar-left {
+      position:relative;
+      z-index:10;
+      width:220px;
+      background:rgba(255,255,255,0.10);
+      backdrop-filter:blur(10px);
+      padding:20px;
+      height:calc(100vh - 56px);
+      overflow-y:auto;
+      box-sizing:border-box
+    }
+    .sidebar-left h5 {
+      font-weight:600;
+      margin-bottom:15px;
+      color:#fff
+    }
+    .channel-item {
+      padding:10px;
+      border-radius:6px;
+      cursor:pointer;
+      transition:background 0.2s;
+      color:#fff;
+      display:flex;
+      justify-content:space-between;
+      align-items:center
+    }
+    .channel-item:hover { background:rgba(255,255,255,0.15) }
+    .channel-item.active {
+      background:rgba(255,255,255,0.25);
+      color:#000
+    }
+
+    /* Button to delete channel (visible only for channel creator) */
+    .delete-channel-btn {
+      position:absolute;
+      left:20px;
+      bottom:18px;
+      background:rgba(255,255,255,0.06);
+      color:#ff6c6c;
+      border:1px solid rgba(255,255,255,0.08);
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      display:none
+    }
+    .delete-channel-btn.show { display:block }
+
+    /* === Main Chat Box === */
+    .main-chat {
+      flex-grow:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px 20px 20px;
+      margin-left:-6%;
+      box-sizing:border-box
+    }
+    .box {
+      background:rgba(255,255,255,0.09);
+      backdrop-filter:blur(10px);
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.12);
+      padding:30px;
+      max-width:1000px;
+      width:100%;
+      height:600px;
+      box-shadow:0 0 30px rgba(0,0,0,0.5);
+      display:flex;
+      flex-direction:row;
+      gap:20px
+    }
+
+    /* Message input form */
+    form {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      color:#fff
+    }
+    form h1 {
+      font-weight:600;
+      font-size:1.75rem;
+      margin-bottom:5px;
+      user-select:none
+    }
+    form h2 {
+      font-weight:400;
+      font-size:1.2rem;
+      margin-bottom:25px;
+      user-select:none;
+      color:#ddd
+    }
+
+    /* Chat messages section */
+    .chat-section {
+      flex:1.3;
+      background:rgba(255,255,255,0.09);
+      border-radius:12px;
+      padding:15px;
+      max-height:100%;
+      overflow-y:auto;
+      color:#000;
+      display:flex;
+      flex-direction:column
+    }
+
+    /* Inputs customization */
+    .form-control {
+      background:rgba(255,255,255,0.2);
+      border:none;
+      color:#fff
+    }
+    .form-control::placeholder { color:#ccc }
+    .form-control:focus {
+      background:rgba(255,255,255,0.3);
+      color:#000;
+      box-shadow:none
+    }
+
+    /* Buttons styling */
+    .btn-primary {
+      background-color:#28a745;
+      border:none;
+      transition:background-color 0.3s ease
+    }
+    .btn-primary:hover { background-color:#218838 }
+
+    /* Chat messages container */
+    #all_mess {
+      flex:1;
+      overflow-y:auto;
+      padding-right:8px
+    }
+    #all_mess .alert {
+      padding:8px 12px;
+      margin-bottom:8px;
+      word-wrap:break-word;
+      white-space:pre-wrap;
+      color:#000;
+      text-align:left;
+      line-height:1.3;
+      display:flex;
+      flex-direction:column;
+      background-color:rgba(255,255,255,0.85)!important;
+      border-radius:5px
+    }
+    .message-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:4px;
+      color:#444;
+      font-size:0.9rem
+    }
+    .sr-highlight { background:#fffb8f }
+
+    /* User list section (right sidebar) */
+    .user-list-section {
+      flex:0.7;
+      background:rgba(255,255,255,0.05);
+      border-radius:10px;
+      padding:10px;
+      max-height:100%;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      color:#fff
+    }
+    .user-list-section ul {
+      padding-left:0;
+      margin-bottom:0;
+      list-style:none
+    }
+    .user-list-section ul li {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:4px 0
+    }
+    .user-list-section button {
+      background:transparent;
+      color:#ff6c6c;
+      border:none;
+      cursor:pointer;
+      font-size:0.9rem
+    }
+
+    /* Search results dropdown */
+    .search-results {
+      position:absolute;
+      top:42px;
+      left:50%;
+      transform:translateX(-50%);
+      width:420px;
+      max-height:300px;
+      overflow-y:auto;
+      background:rgba(255,255,255,0.95);
+      color:#000;
+      border-radius:8px;
+      padding:8px;
+      display:none;
+      z-index:60
+    }
+    .search-results.show { display:block }
+    .search-results .sr-item {
+      padding:6px;
+      border-bottom:1px solid rgba(0,0,0,0.06);
+      font-size:0.9rem;
+      cursor:pointer
+    }
+
+    /* Logo in top-left corner */
+    .logo-container {
+      position:absolute;
+      top:8px;
+      left:15px;
+      z-index:30
+    }
+    .logo-container img {
+      height:60px;
+      width:auto;
+      cursor:pointer
+    }
+    .logo-fallback {
+      color:#fff;
+      text-decoration:none;
+      font-weight:700
+    }
+  </style>
+</head>
+<body>
+
+
+   <!-- === Logo (links to Telegram) === -->
+  <div class="logo-container" title="Перейти в Telegram">
+    <!-- Logo image. If missing, fallback text link will appear -->
+    <img id="logoLink" src="savinlogo.png" alt="Логотип"
+         onerror="this.style.display='none';document.getElementById('logoTxt').style.display='inline-block'">
+    <a id="logoTxt" class="logo-fallback" href="https://t.me/Himuronsite" target="_blank" style="display:none">Логотип</a>
+  </div>
+
+  <!-- === Top Navigation Bar === -->
+  <div class="topbar">
+    <!-- Empty space to align center (same width as sidebar) -->
+    <div style="width:220px;"></div>
+
+    <!-- Centered Search Box -->
+    <div class="topbar-center">
+      <div style="position:relative;">
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="🔍 Поиск пользователей и сообщений" autocomplete="off" />
+        </div>
+        <!-- Search results dropdown -->
+        <div id="searchResults" class="search-results"></div>
+      </div>
+    </div>
+
+    <!-- Right side: settings icons + profile -->
+    <div style="display:flex;align-items:center;gap:18px;">
+      <!-- Icons block -->
+      <div class="settings-icons" aria-label="Настройки">
+        <i class="fas fa-cog" title="Настройки"></i>
+        <i class="fas fa-moon" title="Тёмная тема"></i>
+        <i class="fas fa-bell" title="Уведомления"></i>
+      </div>
+
+      <!-- Profile block -->
+      <div id="profileToggle" class="profile" title="Профиль">
+        <div id="avatarEl" class="avatar">--</div>
+        <div id="profileName" class="name">Гость</div>
+      </div>
+
+      <!-- Profile dropdown menu -->
+      <div id="profileMenu" class="profile-menu" aria-hidden="true">
+        <label>Имя</label>
+        <input id="profileNameInput" class="form-control form-control-sm" placeholder="Ваше имя" />
+        <button id="saveNameBtn" class="btn btn-primary btn-sm btn-block">Сохранить имя</button>
+        <button id="deleteProfileBtn" class="btn btn-primary btn-sm btn-block mt-2"
+                style="background-color:#7cb494;border:none;">Удалить профиль</button>
+        <hr style="opacity:0.08;margin:8px 0;">
+        <div style="font-size:0.85rem;color:#ddd;">ID: <span id="userIdShow">-</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === Page Content === -->
+  <div class="content">
+    <!-- === Left Sidebar: Channels === -->
+    <div class="sidebar-left">
+      <h5>Каналы</h5>
+      <!-- Dynamic channel list -->
+      <div id="channelsList"></div>
+      <hr />
+      <!-- Create channel form -->
+      <form id="createChannelForm" class="mb-0">
+        <input id="newChannelName" class="form-control" placeholder="Создать канал" autocomplete="off" required />
+        <button class="btn btn-primary btn-block mt-2" type="submit"
+                style="background-color:#7cb494;border:none;">Создать</button>
+      </form>
+      <!-- Delete channel button (only for channel creator) -->
+      <button id="deleteChannelBtn" class="delete-channel-btn">Удалить канал</button>
+    </div>
+
+    <!-- === Main Chat Section === -->
+    <main class="main-chat">
+      <div class="box">
+        <!-- Message sending form -->
+        <form id="messForm" autocomplete="off">
+          <h1>Атмосферный Чат</h1>
+          <h2 id="channelTitle">Введите имя и сообщение</h2>
+          <input id="nameInput" class="form-control" placeholder="Имя" autocomplete="off" required />
+          <textarea id="messageInput" class="form-control" rows="6" placeholder="Ваше сообщение" required></textarea>
+          <button class="btn btn-primary btn-lg mt-3" type="submit"
+                  style="background-color:#7cb494;border:none;">Отправить</button>
+        </form>
+
+        <!-- Chat messages area -->
+        <section class="chat-section">
+          <div id="all_mess"></div>
+        </section>
+
+        <!-- User list on the right -->
+        <section class="user-list-section">
+          <h5>Участники</h5>
+          <ul id="userList"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+  <script src="/socket.io/socket.io.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  // === Client-side Chat Logic ===
+
+  // Keys for localStorage
+  const storedNameKey = "atmchat_name";
+  const storedChannelsKey = "atmchat_custom_channels";
+
+  // Current channel (default: "Общий")
+  let currentChannel = localStorage.getItem("atmchat_current_channel") || "Общий";
+
+  // Initialize socket connection
+  const socket = io();
+
+  // Channel creator (used to check delete permissions)
+  window.channelCreator = null;
+
+  // Control flags
+  let channelsInitialized = false;
+  let savedChannels = JSON.parse(localStorage.getItem(storedChannelsKey) || "[]");
+
+  // Local cache of messages per channel
+  // Example: { "Общий": [ {name, mess, time, channel}, ... ] }
+  const messagesCache = {};
+
+  // --- Utility Functions ---
+
+  // Escape HTML to prevent XSS
+  function escapeHtml(str) {
+    if (str === undefined || str === null) return '';
+    return String(str).replace(/[&<>"'`]/g, function (m) {
+      return ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;',
+        '`':'&#96;'
+      })[m];
+    });
+  }
+
+  // Escape RegExp special characters
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  }
+
+  // Save name to localStorage and update UI
+  function setLocalName(name) {
+    if (!name) return;
+    localStorage.setItem(storedNameKey, name);
+    $("#profileName").text(name);
+    $("#avatarEl").text(name.trim().slice(0,2).toUpperCase());
+    $("#nameInput").val(name);
+  }
+
+  // Get saved username
+  function getLocalName() {
+    return localStorage.getItem(storedNameKey) || "";
+  }
+
+  // Render channel list (system + custom)
+  function renderChannels(channelsObj) {
+    const $list = $("#channelsList");
+    $list.empty();
+
+    // Default system channels
+    const system = ["Общий","Игры","Работа","Творчество"];
+
+    // Sort: system first, then alphabetical
+    const names = Object.keys(channelsObj || {}).sort((a,b) => {
+      const ai = system.indexOf(a), bi = system.indexOf(b);
+      if (ai !== -1 || bi !== -1)
+        return (ai === -1) ? 1 : ((bi === -1) ? -1 : ai - bi);
+      return a.localeCompare(b, 'ru');
+    });
+
+    // Create channel items
+    names.forEach(name => {
+      const $el = $(`<div class="channel-item" data-channel="${escapeHtml(name)}">${escapeHtml(name)}</div>`);
+      if (name === currentChannel) $el.addClass("active");
+      $el.on('click', ()=> { selectChannel(name); });
+      $list.append($el);
+    });
+
+    updateDeleteBtnVisibility();
+  }
+
+  // Select channel (and notify server)
+  function selectChannel(name, force=false) {
+    name = (name || "").toString();
+    if (!name) return;
+    if (name === currentChannel && !force) return;
+
+    currentChannel = name;
+    localStorage.setItem("atmchat_current_channel", currentChannel);
+
+    // Highlight active channel
+    $(".channel-item").removeClass("active");
+    $(`.channel-item[data-channel="${CSSescape(currentChannel)}"]`).addClass("active");
+
+    // Clear old content
+    $("#all_mess").empty();
+    $("#userList").empty();
+
+    // Ask server for data
+    socket.emit("join channel", currentChannel);
+    socket.emit("get creator", currentChannel);
+    socket.emit("get message history", currentChannel);
+
+    // Update UI
+    $("#channelTitle").text(`Канал: ${currentChannel}`);
+    updateDeleteBtnVisibility();
+  }
+
+  // Safe CSS selector escape
+  function CSSescape(str) {
+    return String(str).replace(/(["'\\])/g, "\\$1");
+  }
+
+  // Add a message to chat window
+  function addMessage(msg, highlight="") {
+    if (!msg || msg.channel !== currentChannel) return;
+
+    // Save to cache
+    messagesCache[msg.channel] = messagesCache[msg.channel] || [];
+    messagesCache[msg.channel].push(msg);
+
+    // Limit history in cache
+    if (messagesCache[msg.channel].length > 500)
+      messagesCache[msg.channel].shift();
+
+    const $all = $("#all_mess");
+    const date = new Date(msg.time || Date.now());
+    const timeStr = date.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+
+    // Prepare message text
+    let textHtml = escapeHtml(msg.mess).replace(/\n/g,'<br>');
+    if (highlight) {
+      const q = escapeRegExp(highlight);
+      const re = new RegExp('('+q+')','ig');
+      textHtml = textHtml.replace(re, '<span class="sr-highlight">$1</span>');
+    }
+
+    // Build message block
+    const $m = $(`
+      <div class="alert">
+        <div class="message-header">
+          <strong>${escapeHtml(msg.name || "(Без имени)")}</strong>
+          <small>${timeStr}</small>
+        </div>
+        <div style="margin-left:20px;">${textHtml}</div>
+      </div>
+    `);
+
+    $all.append($m);
+    $all.scrollTop($all[0].scrollHeight); // scroll to bottom
+  }
+
+  // Render user list (with "remove" button for channel creator)
+  function renderUsers(users) {
+    const $ul = $("#userList");
+    $ul.empty();
+
+    // users: array of {id, name, removed}
+    users.forEach(u => {
+      if (u.removed) return; // skip removed users
+      const $li = $(`<li></li>`);
+      const $name = $(`<span class="username"></span>`).text(u.name || "(Без имени)");
+      $li.append($name);
+
+      // Channel creator can remove other users
+      if (u.id !== socket.id && window.channelCreator === socket.id) {
+        const $btn = $("<button>Удалить</button>");
+        $btn.on('click', ()=> {
+          if (confirm(`Удалить пользователя ${u.name}?`)) {
+            socket.emit("remove user", { channel: currentChannel, userId: u.id });
+          }
+        });
+        $li.append($btn);
+      }
+
+      $ul.append($li);
+    });
+  }
+    const q = $("#searchInput").val().trim();
+    if (q) performSearch(q);
+    
+    // When connected to server
+  socket.on("connect", ()=> {
+    $("#userIdShow").text(socket.id || "-");
+    socket.emit("get channels");
+  });
+
+  // Receive full channel list
+  socket.on("channels list", (ch) => {
+    renderChannels(ch);
+    if (!channelsInitialized) {
+      channelsInitialized = true;
+
+      // If no valid channel, fallback to "Общий"
+      if (!ch[currentChannel]) currentChannel = "Общий";
+      selectChannel(currentChannel, true);
+
+      // Restore username if saved
+      const ln = getLocalName();
+      if (ln) {
+        socket.emit("set name", ln);
+        setLocalName(ln);
+      }
+    } else {
+      updateDeleteBtnVisibility();
+    }
+  });
+
+  // New channel created
+  socket.on("channel created", (name) => {
+    saveCustomLocal(name);
+    if (!$(`.channel-item[data-channel="${escapeHtml(name)}"]`).length) {
+      $("#channelsList").append(
+        `<div class="channel-item" data-channel="${escapeHtml(name)}">${escapeHtml(name)}</div>`
+      );
+    }
+  });
+
+  // Channel created & auto-joined
+  socket.on("created and joined", (name) => {
+    selectChannel(name, true);
+    saveCustomLocal(name);
+  });
+
+  // Channel deleted
+  socket.on("channel deleted", (name) => {
+    $(".channel-item").filter(function(){
+      return $(this).attr('data-channel') === name || $(this).text() === name;
+    }).remove();
+
+    if (currentChannel === name) selectChannel("Общий", true);
+    removeCustomLocal(name);
+    updateDeleteBtnVisibility();
+  });
+
+  // Incoming single message
+  socket.on("message", (msg) => {
+    addMessage(msg);
+  });
+
+  // Full history for channel
+  socket.on("message history", (messages) => {
+    $("#all_mess").empty();
+    messagesCache[currentChannel] = messages || [];
+    (messages || []).forEach(m => {
+      if (m.channel === currentChannel) addMessage(m);
+    });
+  });
+
+  // Update user list
+  socket.on("update users", (users) => {
+    renderUsers(users);
+  });
+
+  // Server tells who is channel creator
+  socket.on("channel creator", (data) => {
+    window.channelCreator = data.creatorId;
+    updateDeleteBtnVisibility();
+  });
+
+  // If kicked from channel
+  socket.on("removed from channel", (ch) => {
+    if (ch === currentChannel) alert("Вас удалили из канала.");
+  });
+
+  // Global server error
+  socket.on("error", (msg) => {
+    console.warn("Server error:", msg);
+  });
+
+  // === UI Handlers ===
+  $(document).ready(()=> {
+    // Restore username if saved
+    const ln = getLocalName();
+    if (ln) setLocalName(ln);
+
+    // --- Profile menu (static info only) ---
+    $("#profileToggle").on("click", function(e){
+      e.stopPropagation();
+      $("#profileMenu").remove(); // remove old menu
+
+      // Simple profile info popup
+      const infoHtml = `
+        <div id="profileMenu" style="
+          position:absolute;
+          right:18px;
+          top:56px;
+          background:rgba(0,0,0,0.6);
+          border-radius:8px;
+          padding:12px;
+          color:#fff;
+          z-index:50;
+          min-width:220px;
+          backdrop-filter:blur(6px);
+        ">
+          <div><strong>Имя:</strong> ${escapeHtml(getLocalName() || "Гость")}</div>
+          <div><strong>ID:</strong> ${socket.id || "-"}</div>
+          <div><strong>Время на сервере:</strong> ${new Date().toLocaleTimeString()}</div>
+          <div><strong>Сообщений отправлено:</strong> ${(messagesCache[currentChannel] || []).length}</div>
+        </div>
+      `;
+
+      $("body").append(infoHtml);
+
+      // Close when clicking outside
+      $(document).one("click", function(){
+        $("#profileMenu").remove();
+      });
+    });
+
+    // --- Create channel ---
+    $("#createChannelForm").on("submit", function(e){
+      e.preventDefault();
+      const newChan = $("#newChannelName").val().trim();
+      if (!newChan) { alert("Введите имя канала"); return; }
+      socket.emit("create channel", newChan);
+      $("#newChannelName").val("");
+    });
+
+    // --- Send message ---
+    $("#messForm").on("submit", function(e){
+      e.preventDefault();
+      const nm = $("#nameInput").val().trim();
+      const msg = $("#messageInput").val().trim();
+      if (nm.length < 1) { alert("Введите имя"); return; }
+      if (msg.length < 1) { alert("Введите сообщение"); return; }
+
+      setLocalName(nm);
+      socket.emit("set name", nm);
+      socket.emit("send mess", { name: nm, mess: msg, channel: currentChannel });
+      $("#messageInput").val("");
+    });
+
+    // --- Delete channel ---
+    $("#deleteChannelBtn").on("click", ()=> {
+      if (!currentChannel) return;
+      if (!confirm(`Удалить канал "${currentChannel}"? Это действие необратимо.`)) return;
+      socket.emit("delete channel", currentChannel);
+    });
+
+    // --- Logo click ---
+    $("#logoLink").on("click", function(){
+      window.open("https://t.me/Himuronsite","_blank");
+    });
+
+    // --- Search input (debounced) ---
+    let searchTimer = null;
+    $("#searchInput").on("input", function(){
+      const q = $(this).val().trim();
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(()=> performSearch(q), 120);
+    });
+
+    // --- Search result click ---
+    $(document).on('click', '.search-results .sr-item', function(){
+      $("#searchResults").removeClass("show"); // just close dropdown for now
+    });
+  });
+
+  // === Search logic ===
+  function performSearch(query) {
+    const q = (query || "").toLowerCase();
+    const $res = $("#searchResults");
+    $res.empty();
+    if (!query) { $res.removeClass("show"); return; }
+
+    // --- Users ---
+    const users = [];
+    $("#userList li").each(function(){
+      const name = $(this).find(".username").text();
+      users.push(name);
+    });
+
+    if (users.length) {
+      $res.append(`<div style="padding:6px;font-weight:600">Пользователи</div>`);
+      users.slice(0,6).forEach(u => {
+        if (!u) return;
+        const $el = $('<div class="sr-item"></div>');
+        $el.text(u);
+        $res.append($el);
+      });
+    }
+
+    // --- Messages ---
+    $res.append(`<div style="padding:6px;font-weight:600;margin-top:6px">Сообщения</div>`);
+    const msgs = messagesCache[currentChannel] || [];
+
+    // Take last match per user
+    const byUser = {};
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i];
+      const uname = m.name || "(Без имени)";
+      if (!byUser[uname]) {
+        const content = m.mess || '';
+        if (content.toLowerCase().includes(q) || uname.toLowerCase().includes(q)) {
+          byUser[uname] = content;
+        }
+      }
+    }
+
+    const keys = Object.keys(byUser).slice(0,6);
+    keys.forEach(k => {
+      const snippet = byUser[k].length > 120 ? byUser[k].substr(0,120) + '…' : byUser[k];
+      const $el = $('<div class="sr-item"></div>');
+      $el.text(`${k}: ${snippet}`);
+      $res.append($el);
+    });
+
+    $res.addClass("show");
+  }
+
+  // === Helpers ===
+  function updateDeleteBtnVisibility() {
+    const $btn = $("#deleteChannelBtn");
+    const protectedChannels = ["Общий","Игры","Работа","Творчество"];
+    if (window.channelCreator === socket.id && !protectedChannels.includes(currentChannel)) {
+      $btn.addClass("show");
+    } else {
+      $btn.removeClass("show");
+    }
+  }
+
+  function saveCustomLocal(name) {
+    if (!name) return;
+    savedChannels = JSON.parse(localStorage.getItem(storedChannelsKey) || "[]");
+    if (!savedChannels.includes(name)) {
+      savedChannels.push(name);
+      localStorage.setItem(storedChannelsKey, JSON.stringify(savedChannels));
+    }
+  }
+
+  function removeCustomLocal(name) {
+    savedChannels = JSON.parse(localStorage.getItem(storedChannelsKey) || "[]");
+    savedChannels = savedChannels.filter(c => c !== name);
+    localStorage.setItem(storedChannelsKey, JSON.stringify(savedChannels));
+  }
+
+  // Escape for attributes
+  function escapeHtmlForAttr(s) {
+    return escapeHtml(s);
+  }
+</script>
+</body>
+</html>

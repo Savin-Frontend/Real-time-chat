@@ -1,0 +1,88 @@
+{
+  "Общий": {
+    "users": {
+      "IWDc7LP_9aosrU8fAAAD": {
+        "name": "Без имени"
+      },
+      "UxRnueFrG-AUJCIiAAAB": {
+        "name": "Без имени"
+      },
+      "sRZhtsk-A4E70sCQAAAF": {
+        "name": "Без имени"
+      }
+    },
+    "messages": [
+      {
+        "userId": "HSTkwwzCZW3alGZqAAAB",
+        "name": "tete",
+        "mess": "tete",
+        "channel": "Общий",
+        "time": "2025-09-28T18:21:49.581Z"
+      }
+    ],
+    "creatorId": null
+  },
+  "Игры": {
+    "users": {},
+    "messages": [],
+    "creatorId": null
+  },
+  "Работа": {
+    "users": {},
+    "messages": [],
+    "creatorId": null
+  },
+  "Творчество": {
+    "users": {
+      "MoMCx3P6-paowHHKAAAB": {
+        "name": "Без имени"
+      }
+    },
+    "messages": [],
+    "creatorId": null
+  },
+  "wewe": {
+    "users": {
+      "G5XlDRKuJsYjtHlZAAAJ": {
+        "name": "Без имени"
+      },
+      "tqiKse_wlMhSIr0vAAAD": {
+        "name": "Без имени"
+      }
+    },
+    "messages": [
+      {
+        "userId": "z5IfiH-CM8RCQe9LAAAF",
+        "name": "anton",
+        "mess": "rwrtwrw",
+        "channel": "wewe",
+        "time": "2025-09-28T18:06:39.608Z"
+      },
+      {
+        "userId": "tqiKse_wlMhSIr0vAAAD",
+        "name": "pavel",
+        "mess": "rwtw",
+        "channel": "wewe",
+        "time": "2025-09-28T18:06:58.330Z"
+      }
+    ],
+    "creatorId": "IWDc7LP_9aosrU8fAAAD"
+  },
+  "tet": {
+    "users": {
+      "z5IfiH-CM8RCQe9LAAAF": {
+        "name": "Без имени"
+      }
+    },
+    "messages": [
+      {
+        "userId": "5zfwwIUrRtGNbr3oAAAF",
+        "name": "pavel",
+        "mess": "teted",
+        "channel": "tet",
+        "time": "2025-09-28T17:44:43.751Z"
+      }
+    ],
+    "creatorId": "5zfwwIUrRtGNbr3oAAAF"
+  }
+}
